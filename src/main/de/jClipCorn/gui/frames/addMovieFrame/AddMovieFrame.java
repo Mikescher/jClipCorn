@@ -47,6 +47,7 @@ import de.jClipCorn.util.filesystem.CCPath;
 import de.jClipCorn.util.filesystem.FSPath;
 import de.jClipCorn.util.filesystem.FileChooserHelper;
 import de.jClipCorn.util.filesystem.SimpleFileUtils;
+import de.jClipCorn.util.filesystem.SubtitleSidecarFiles;
 import de.jClipCorn.util.helper.DialogHelper;
 import de.jClipCorn.util.helper.MediaInfoHelper;
 import de.jClipCorn.util.helper.SwingUtils;
@@ -260,6 +261,8 @@ public class AddMovieFrame extends JCCFrame implements ParseResultHandler, UserD
 					SimpleFileUtils.moveWithProgress(m.src(), m.dst(), (val, max) -> { progress.step(val - last[0]); last[0] = val; });
 					done.add(m);
 				}
+
+				for (var m : moves) SubtitleSidecarFiles.moveAlong(m.src(), m.dst());
 			}
 			catch (Exception e)
 			{

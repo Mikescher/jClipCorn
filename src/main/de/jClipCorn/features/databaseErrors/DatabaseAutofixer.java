@@ -17,6 +17,7 @@ import de.jClipCorn.util.datetime.CCDateTime;
 import de.jClipCorn.util.filesystem.CCPath;
 import de.jClipCorn.util.filesystem.FSPath;
 import de.jClipCorn.util.filesystem.FilesystemUtils;
+import de.jClipCorn.util.filesystem.SubtitleSidecarFiles;
 import de.jClipCorn.util.helper.ImageUtilities;
 import de.jClipCorn.util.helper.ChecksumHelper;
 import de.jClipCorn.util.helper.MediaInfoHelper;
@@ -273,6 +274,8 @@ public class DatabaseAutofixer {
 				boolean succ = actulalPath.renameToSafe(expectedPath);
 				if (! succ) return false; // the file is still at the old location - do not repoint the database at it
 
+				SubtitleSidecarFiles.moveAlong(actulalPath, expectedPath);
+
 				mov.setPartWithoutClearingChecksums(i, CCPath.createFromFSPath(expectedPath, ml)); // file moved, content unchanged -> keep checksums
 
 				// derive the new NFO/cover paths AFTER Parts is updated (MovieNFOWriter reads mov.Parts)
@@ -329,6 +332,7 @@ public class DatabaseAutofixer {
 
 			boolean succ = actualPath.renameToSafe(expectedPath);
 			if (! succ) return false;
+			SubtitleSidecarFiles.moveAlong(actualPath, expectedPath);
 			episode.setPartWithoutClearingChecksums(CCPath.createFromFSPath(expectedPath, ml)); // file moved, content unchanged -> keep checksums
 
 			MediaInfoHelper.refreshMediaInfoFileDates(ml, episode);

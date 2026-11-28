@@ -17,6 +17,7 @@ import de.jClipCorn.gui.localization.LocaleBundle;
 import de.jClipCorn.util.datatypes.Tuple;
 import de.jClipCorn.util.filesystem.CCPath;
 import de.jClipCorn.util.filesystem.FSPath;
+import de.jClipCorn.util.filesystem.SubtitleSidecarFiles;
 import de.jClipCorn.util.helper.DialogHelper;
 import de.jClipCorn.util.helper.MediaInfoHelper;
 import de.jClipCorn.util.helper.SwingUtils;
@@ -191,6 +192,10 @@ public class CreateSeriesFolderStructureFrame extends JCCFrame
 									errors.add(Tuple.Create(episode.getTitle(), "Failed to rename file"));
 									continue;
 								}
+							}
+
+							if (!SubtitleSidecarFiles.moveAlong(file, newfile)) {
+								errors.add(Tuple.Create(episode.getTitle(), "Failed to move subtitle file(s)"));
 							}
 
 							episode.setPartWithoutClearingChecksums(CCPath.createFromFSPath(newfile, this)); // file moved, content unchanged -> keep checksums

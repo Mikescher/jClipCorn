@@ -384,6 +384,9 @@ public class FilesystemUtils {
 		// (movie/episode "<basename>.nfo", series "tvshow.nfo", season "season.nfo" - see the *NFOWriter classes).
 		if (fse.getExtension().equalsIgnoreCase("nfo")) return true;
 
+		// ... same for a leftover external subtitle of a (re)moved video.
+		if (SubtitleSidecarFiles.isSubtitleFile(fse)) return true;
+
 		// ... same for a leftover generated cover image.
 		if (isEmptyIgnorablePosterFile(fse, siblingFilenamesLower)) return true;
 

@@ -43,6 +43,11 @@ public class TestEmptyDirectoryValidation extends ClipCornBaseTest {
 		touch(seasonLeftover, "season.nfo");
 		touch(seasonLeftover, "poster.jpg");
 
+		// leftover subtitle of a moved/deleted video
+		var subtitleLeftover = subdir(root, "subtitle_leftover");
+		touch(subtitleLeftover, "DC Showcase I - The Spectre [[DCU Animated]] [ENG].eng.srt");
+		touch(subtitleLeftover, "DC Showcase I - The Spectre [[DCU Animated]] [ENG].nfo");
+
 		// classic ignorables (pre-existing behaviour, kept as a regression guard)
 		var ignorables = subdir(root, "ignorables");
 		touch(ignorables, "Thumbs.db");
@@ -54,6 +59,7 @@ public class TestEmptyDirectoryValidation extends ClipCornBaseTest {
 		touch(realMovie, "Film.mkv");
 		touch(realMovie, "Film.nfo");
 		touch(realMovie, "Film.png");
+		touch(realMovie, "Film.eng.srt");
 
 		// a stray user image without a matching .nfo sibling -> must NOT be treated as empty
 		var userImages = subdir(root, "user_images");
@@ -66,6 +72,7 @@ public class TestEmptyDirectoryValidation extends ClipCornBaseTest {
 		assertTrue("movie_leftover should be detected as empty",  foundNames.contains("movie_leftover"));
 		assertTrue("series_leftover should be detected as empty", foundNames.contains("series_leftover"));
 		assertTrue("season_leftover should be detected as empty", foundNames.contains("season_leftover"));
+		assertTrue("subtitle_leftover should be detected as empty", foundNames.contains("subtitle_leftover"));
 		assertTrue("ignorables should be detected as empty",      foundNames.contains("ignorables"));
 		assertFalse("real_movie must not be detected as empty",   foundNames.contains("real_movie"));
 		assertFalse("user_images must not be detected as empty",  foundNames.contains("user_images"));
@@ -86,6 +93,9 @@ public class TestEmptyDirectoryValidation extends ClipCornBaseTest {
 
 		assertTrue(FilesystemUtils.deleteEmptyDirectory(seasonLeftover));
 		assertFalse(seasonLeftover.exists());
+
+		assertTrue(FilesystemUtils.deleteEmptyDirectory(subtitleLeftover));
+		assertFalse(subtitleLeftover.exists());
 
 		// --- deletion: dirs with real content / stray images are left untouched ---
 		assertFalse(FilesystemUtils.deleteEmptyDirectory(userImages));

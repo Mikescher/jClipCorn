@@ -721,6 +721,98 @@ public class CCMovieList implements ICCPropertySource {
 		fireOnRemSeason(s);
 	}
 
+	/**
+	 * Moves a season (with all its episodes) into another series.
+	 * Only the database is changed, the video files stay where they are.
+	 */
+	public boolean moveSeason(CCSeason season, CCSeries target) {
+		if (isReadonly()) {
+			CCLog.addInformation(LocaleBundle.getString("LogMessage.OperationFailedDueToReadOnly")); //$NON-NLS-1$
+			return false;
+		}
+
+		CCSeries source = season.getSeries();
+		if (source == target) return true;
+
+		relocateSeason(season, target);
+
+		if (!database.updateSeasonInDatabase(season)) {
+			relocateSeason(season, source);
+			return false;
+		}
+
+		if (transactionLog != null) transactionLog.logSeasonMoved(season, source, target);
+
+		// source before target: both can resolve to the same NFO file, which must end up with the content of the target
+		fireOnChangeDatabaseElement(source, source, new String[]{"@SEASONS"}); //$NON-NLS-1$
+		fireOnChangeDatabaseElement(target, target, new String[]{"@SEASONS"}); //$NON-NLS-1$
+		fireOnChangeDatabaseElement(target, season, new String[]{"@SERIES"});  //$NON-NLS-1$
+
+		return true;
+	}
+
+	private void relocateSeason(CCSeason season, CCSeries target) {
+		season.getSeries().directlyRemoveSeason(season);
+		season.directlySetSeries(target);
+		target.directlyInsertSeason(season);
+		target.enforceOrder();
+
+		season.getCache().bust();
+		for (CCEpisode ep : season.getEpisodeList()) ep.getCache().bust();
+	}
+
+	/**
+	 * Moves episodes into another season (of the same or of a different series).
+	 * Only the database is changed, the video files stay where they are.
+	 */
+	public boolean moveEpisodes(List<CCEpisode> episodes, CCSeason target) {
+		if (isReadonly()) {
+			CCLog.addInformation(LocaleBundle.getString("LogMessage.OperationFailedDueToReadOnly")); //$NON-NLS-1$
+			return false;
+		}
+
+		boolean ok = true;
+
+		Set<CCSeason>   sources = new LinkedHashSet<>();
+		List<CCEpisode> moved   = new ArrayList<>();
+
+		for (CCEpisode ep : new ArrayList<>(episodes)) {
+			CCSeason source = ep.getSeason();
+			if (source == target) continue;
+
+			relocateEpisode(ep, target);
+
+			if (!database.updateEpisodeInDatabase(ep)) {
+				relocateEpisode(ep, source);
+				ok = false;
+				break;
+			}
+
+			if (transactionLog != null) transactionLog.logEpisodeMoved(ep, source, target);
+
+			sources.add(source);
+			moved.add(ep);
+		}
+
+		if (moved.isEmpty()) return ok;
+
+		// source before target: both can resolve to the same NFO file, which must end up with the content of the target
+		for (CCSeason source : sources) fireOnChangeDatabaseElement(source.getSeries(), source, new String[]{"@EPISODES"}); //$NON-NLS-1$
+		fireOnChangeDatabaseElement(target.getSeries(), target, new String[]{"@EPISODES"}); //$NON-NLS-1$
+		for (CCEpisode ep : moved) fireOnChangeDatabaseElement(target.getSeries(), ep, new String[]{"@SEASON"}); //$NON-NLS-1$
+
+		return ok;
+	}
+
+	private void relocateEpisode(CCEpisode ep, CCSeason target) {
+		ep.getSeason().directlyRemoveEpisode(ep);
+		ep.directlySetSeason(target);
+		target.directlyInsertEpisode(ep);
+		target.enforceOrder();
+
+		ep.getCache().bust();
+	}
+
 	public int getTotalLength(boolean includeMovies, boolean includeSeries) {
 		return _cache.getInt(MovieListCache.TOTAL_LENGTH, Tuple.Create(includeMovies, includeSeries), ml->
 		{

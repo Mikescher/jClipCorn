@@ -111,6 +111,18 @@ public class CCTransactionLog {
 		});
 	}
 
+	public void logSeasonMoved(CCSeason season, CCSeries source, CCSeries target) {
+		logEntry(CCTransactionAction.SEASON_MOVED, "SEASON", season.getID().toString(), season.getQualifiedTitle(), formatParent(source), formatParent(target));
+	}
+
+	public void logEpisodeMoved(CCEpisode episode, CCSeason source, CCSeason target) {
+		logEntry(CCTransactionAction.EPISODE_MOVED, "EPISODE", episode.getID().toString(), episode.getQualifiedTitle(), formatParent(source), formatParent(target));
+	}
+
+	private static String formatParent(ICCDatabaseStructureElement el) {
+		return "[" + el.getID() + "] " + el.getQualifiedTitle();
+	}
+
 	public void logFilterAdded(int id, String name, String newVal) {
 		logEntry(CCTransactionAction.FILTER_ADDED, "FILTER", String.valueOf(id), name, null, newVal);
 	}

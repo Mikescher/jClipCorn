@@ -51,11 +51,7 @@ public class NFOAutoUpdateListener extends CCDBUpdateAdapter {
 		} else if (actualElement instanceof CCEpisode episode) {
 			if (!seriesAutoEnabled()) return;
 
-			FSPath oldNfo = episode.NfoPath;
-			FSPath newNfo = NFOGenerator.generateAndApplyForEpisode(episode);
-
-			if (!oldNfo.isEmpty() && !oldNfo.equals(newNfo)) deleteFileSafe(oldNfo);
-			episode.NfoPath = newNfo;
+			updateEpisodeNfo(episode);
 
 			if (containsProp(props, "@EPISODES")) {
 				updateSeriesNfo(rootElement.asSeries());
@@ -67,6 +63,11 @@ public class NFOAutoUpdateListener extends CCDBUpdateAdapter {
 
 			updateSeriesNfo(rootElement.asSeries());
 			updateSeasonNfo(rootElement.asSeries(), season);
+
+			// the episode NFOs contain the season index, which depends on the series
+			if (containsProp(props, "@SERIES")) {
+				for (CCEpisode episode : season.getEpisodeList()) updateEpisodeNfo(episode);
+			}
 
 			if (containsProp(props, "CoverID")) {
 				FSPath oldCover = season.NfoCoverPath;
@@ -138,6 +139,14 @@ public class NFOAutoUpdateListener extends CCDBUpdateAdapter {
 
 		if (!oldNfo.isEmpty() && !oldNfo.equals(newNfo)) deleteFileSafe(oldNfo);
 		season.NfoPath = newNfo;
+	}
+
+	private void updateEpisodeNfo(CCEpisode episode) {
+		FSPath oldNfo = episode.NfoPath;
+		FSPath newNfo = NFOGenerator.generateAndApplyForEpisode(episode);
+
+		if (!oldNfo.isEmpty() && !oldNfo.equals(newNfo)) deleteFileSafe(oldNfo);
+		episode.NfoPath = newNfo;
 	}
 
 	private static boolean containsProp(String[] props, String name) {

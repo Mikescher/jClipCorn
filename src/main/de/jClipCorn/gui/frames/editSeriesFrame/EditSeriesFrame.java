@@ -21,6 +21,7 @@ import de.jClipCorn.gui.frames.addSeasonFrame.AddSeasonFrame;
 import de.jClipCorn.gui.frames.batchEditFrame.BatchEditFrame;
 import de.jClipCorn.gui.frames.genericTextDialog.GenericTextDialog;
 import de.jClipCorn.gui.frames.inputErrorFrame.InputErrorDialog;
+import de.jClipCorn.gui.frames.moveTargetDialog.MoveTargetDialog;
 import de.jClipCorn.gui.frames.parseOnlineFrame.ParseOnlineDialog;
 import de.jClipCorn.gui.guiComponents.HFixListCellRenderer;
 import de.jClipCorn.gui.guiComponents.JAutoCompleteTextField;
@@ -539,19 +540,31 @@ public class EditSeriesFrame extends JCCFrame
 
 			edSpecialVersion.setValues(series.SpecialVersion.get().ccstream().toList());
 
-			lsSeasons.setSelectedIndex(-1);
-			DefaultListModel<String> ml;
-			lsSeasons.setModel(ml = new DefaultListModel<>());
-			for (int i = 0; i < series.getSeasonCount(); i++) {
-				ml.addElement(series.getSeasonByArrayIndex(i).getTitle());
-			}
-
+			fillSeasonList();
 		}
 		_ignoreSeriesDirty = false;
 		_ignoreUIChangeEvents = false;
 		_isDirtySeries = false;
 
 		updateTitle();
+
+		updateSeasonPanel(false);
+	}
+
+	private void fillSeasonList() {
+		lsSeasons.setSelectedIndex(-1);
+		DefaultListModel<String> ml;
+		lsSeasons.setModel(ml = new DefaultListModel<>());
+		for (int i = 0; i < series.getSeasonCount(); i++) {
+			ml.addElement(series.getSeasonByArrayIndex(i).getTitle());
+		}
+	}
+
+	/** In contrast to {@link #updateSeriesPanel()} this keeps the unsaved input in the series panel. */
+	private void updateSeasonList() {
+		_ignoreUIChangeEvents = true;
+		fillSeasonList();
+		_ignoreUIChangeEvents = false;
 
 		updateSeasonPanel(false);
 	}
@@ -715,6 +728,16 @@ public class EditSeriesFrame extends JCCFrame
 		}
 
 		updateSeriesPanel();
+	}
+
+	private void moveSeasons() {
+		List<CCSeason> selection = getSelectedSeasons();
+		if (selection.isEmpty()) return;
+
+		if (_currentEpisodeMemory != null && _isDirtyEpisode) if (!DialogHelper.showLocaleYesNoDefaultNo(EditSeriesFrame.this, "Dialogs.ChangeEpisodeButDirty")) return; //$NON-NLS-1$
+		if (_isDirtySeason) if (!DialogHelper.showLocaleYesNoDefaultNo(EditSeriesFrame.this, "Dialogs.ChangeSeasonButDirty")) return; //$NON-NLS-1$
+
+		MoveTargetDialog.showForSeasons(this, series, selection, this::updateSeasonList);
 	}
 
 	private boolean onOKSeries(boolean check) {
@@ -905,6 +928,19 @@ public class EditSeriesFrame extends JCCFrame
 		}
 
 		updateSeasonPanel(false);
+	}
+
+	private void moveEpisodes() {
+		CCSeason season = getSelectedSeason();
+		if (season == null) return;
+
+		List<CCEpisode> selection = getSelectedEpisodes();
+		if (selection.isEmpty()) return;
+
+		if (_currentEpisodeMemory != null && _isDirtyEpisode) if (!DialogHelper.showLocaleYesNoDefaultNo(EditSeriesFrame.this, "Dialogs.ChangeEpisodeButDirty")) return; //$NON-NLS-1$
+		if (_isDirtySeason) if (!DialogHelper.showLocaleYesNoDefaultNo(EditSeriesFrame.this, "Dialogs.ChangeSeasonButDirty")) return; //$NON-NLS-1$
+
+		MoveTargetDialog.showForEpisodes(this, season, selection, () -> updateSeasonPanel(false));
 	}
 
 	private void onOKSeason(boolean check) {
@@ -1386,6 +1422,7 @@ public class EditSeriesFrame extends JCCFrame
 		btnAddSeason = new JButton();
 		btnEditSerinBatch = new JButton();
 		btnEditSelSerInBatch = new JButton();
+		btnMoveSeasons = new JButton();
 		btnRemoveSeason = new JButton();
 		panel4 = new JPanel();
 		btnSeriesOk = new JButton();
@@ -1413,6 +1450,7 @@ public class EditSeriesFrame extends JCCFrame
 		btnAddMultipleEpisodes = new JButton();
 		btnEditAllEpisodesInBatch = new JButton();
 		btnEditSelectedEpisodesInBatch = new JButton();
+		btnMoveEpisodes = new JButton();
 		btnRemoveEpisodes = new JButton();
 		panel9 = new JPanel();
 		button12 = new JButton();
@@ -1618,7 +1656,7 @@ public class EditSeriesFrame extends JCCFrame
 			{
 				panel8.setLayout(new FormLayout(
 					"0dlu:grow, $lcgap, default",
-					"6*(default, $lgap), 0dlu:grow"));
+					"7*(default, $lgap), 0dlu:grow"));
 
 				//======== scrollPane1 ========
 				{
@@ -1627,7 +1665,7 @@ public class EditSeriesFrame extends JCCFrame
 					lsSeasons.addListSelectionListener(e -> onSeasonSelected());
 					scrollPane1.setViewportView(lsSeasons);
 				}
-				panel8.add(scrollPane1, CC.xywh(1, 1, 1, 13));
+				panel8.add(scrollPane1, CC.xywh(1, 1, 1, 15));
 
 				//---- btnAddEmptySeason ----
 				btnAddEmptySeason.setText(LocaleBundle.getString("EditSeriesFrame.btnAddEmptySeason.text"));
@@ -1649,10 +1687,15 @@ public class EditSeriesFrame extends JCCFrame
 				btnEditSelSerInBatch.addActionListener(e -> batchEditSelectedSeasons());
 				panel8.add(btnEditSelSerInBatch, CC.xy(3, 7));
 
+				//---- btnMoveSeasons ----
+				btnMoveSeasons.setText(LocaleBundle.getString("EditSeriesFrame.btnMoveSeasons.text"));
+				btnMoveSeasons.addActionListener(e -> moveSeasons());
+				panel8.add(btnMoveSeasons, CC.xy(3, 11));
+
 				//---- btnRemoveSeason ----
 				btnRemoveSeason.setText(LocaleBundle.getString("EditSeriesFrame.btnRemoveSeason.text"));
 				btnRemoveSeason.addActionListener(e -> removeSeason());
-				panel8.add(btnRemoveSeason, CC.xy(3, 11));
+				panel8.add(btnRemoveSeason, CC.xy(3, 13));
 			}
 			pnlEditSeries.add(panel8, CC.xy(2, 6, CC.FILL, CC.FILL));
 
@@ -1679,7 +1722,7 @@ public class EditSeriesFrame extends JCCFrame
 			pnlEditSeason.setBorder(LineBorder.createBlackLineBorder());
 			pnlEditSeason.setLayout(new FormLayout(
 				"2*($lcgap, default), $lcgap, 0dlu:grow, $lcgap, default, $lcgap",
-				"3*($lgap, pref), $lgap, default, $lgap, 32dlu, 3*($lgap, pref), 6*($lgap, default), $lgap, 0dlu:grow, $lgap, default, $lgap"));
+				"3*($lgap, pref), $lgap, default, $lgap, 32dlu, 3*($lgap, pref), 7*($lgap, default), $lgap, 0dlu:grow, $lgap, default, $lgap"));
 			pnlEditSeason.add(edSeasonCvrControl, CC.xywh(2, 2, 7, 1));
 
 			//---- label17 ----
@@ -1736,7 +1779,7 @@ public class EditSeriesFrame extends JCCFrame
 				lsEpisodes.addListSelectionListener(e -> onEpisodeSelected());
 				scrollPane2.setViewportView(lsEpisodes);
 			}
-			pnlEditSeason.add(scrollPane2, CC.xywh(2, 18, 5, 13));
+			pnlEditSeason.add(scrollPane2, CC.xywh(2, 18, 5, 15));
 
 			//---- btnAddEpisode ----
 			btnAddEpisode.setText(LocaleBundle.getString("EditSeriesFrame.btnAddEmptyEpisode.text"));
@@ -1758,10 +1801,15 @@ public class EditSeriesFrame extends JCCFrame
 			btnEditSelectedEpisodesInBatch.addActionListener(e -> batchEditSelectedEpisodes());
 			pnlEditSeason.add(btnEditSelectedEpisodesInBatch, CC.xy(8, 24));
 
+			//---- btnMoveEpisodes ----
+			btnMoveEpisodes.setText(LocaleBundle.getString("EditSeriesFrame.btnMoveEpisodes.text"));
+			btnMoveEpisodes.addActionListener(e -> moveEpisodes());
+			pnlEditSeason.add(btnMoveEpisodes, CC.xy(8, 28));
+
 			//---- btnRemoveEpisodes ----
 			btnRemoveEpisodes.setText(LocaleBundle.getString("EditSeriesFrame.btnRemoveEpisode.text"));
 			btnRemoveEpisodes.addActionListener(e -> removeEpisode());
-			pnlEditSeason.add(btnRemoveEpisodes, CC.xy(8, 28));
+			pnlEditSeason.add(btnRemoveEpisodes, CC.xy(8, 30));
 
 			//======== panel9 ========
 			{
@@ -1772,7 +1820,7 @@ public class EditSeriesFrame extends JCCFrame
 				button12.addActionListener(e -> onSeasonOkay());
 				panel9.add(button12);
 			}
-			pnlEditSeason.add(panel9, CC.xywh(2, 32, 7, 1));
+			pnlEditSeason.add(panel9, CC.xywh(2, 34, 7, 1));
 		}
 		contentPane.add(pnlEditSeason, CC.xy(4, 2, CC.FILL, CC.FILL));
 
@@ -1988,6 +2036,7 @@ public class EditSeriesFrame extends JCCFrame
 	private JButton btnAddSeason;
 	private JButton btnEditSerinBatch;
 	private JButton btnEditSelSerInBatch;
+	private JButton btnMoveSeasons;
 	private JButton btnRemoveSeason;
 	private JPanel panel4;
 	private JButton btnSeriesOk;
@@ -2015,6 +2064,7 @@ public class EditSeriesFrame extends JCCFrame
 	private JButton btnAddMultipleEpisodes;
 	private JButton btnEditAllEpisodesInBatch;
 	private JButton btnEditSelectedEpisodesInBatch;
+	private JButton btnMoveEpisodes;
 	private JButton btnRemoveEpisodes;
 	private JPanel panel9;
 	private JButton button12;

@@ -361,7 +361,7 @@ new FormModel {
 				} )
 				add( new FormContainer( "javax.swing.JPanel", new FormLayoutManager( class com.jgoodies.forms.layout.FormLayout ) {
 					"$columnSpecs": "0dlu:grow, labelcompgap, default"
-					"$rowSpecs": "default, linegap, default, linegap, default, linegap, default, linegap, default, linegap, default, linegap, 0dlu:grow"
+					"$rowSpecs": "default, linegap, default, linegap, default, linegap, default, linegap, default, linegap, default, linegap, default, linegap, 0dlu:grow"
 				} ) {
 					name: "panel8"
 					add( new FormContainer( "javax.swing.JScrollPane", new FormLayoutManager( class javax.swing.JScrollPane ) ) {
@@ -374,7 +374,7 @@ new FormModel {
 							addEvent( new FormEvent( "javax.swing.event.ListSelectionListener", "valueChanged", "onSeasonSelected", false ) )
 						} )
 					}, new FormLayoutConstraints( class com.jgoodies.forms.layout.CellConstraints ) {
-						"gridHeight": 13
+						"gridHeight": 15
 					} )
 					add( new FormComponent( "javax.swing.JButton" ) {
 						name: "btnAddEmptySeason"
@@ -409,12 +409,20 @@ new FormModel {
 						"gridY": 7
 					} )
 					add( new FormComponent( "javax.swing.JButton" ) {
+						name: "btnMoveSeasons"
+						"text": new FormMessage( null, "EditSeriesFrame.btnMoveSeasons.text" )
+						addEvent( new FormEvent( "java.awt.event.ActionListener", "actionPerformed", "moveSeasons", false ) )
+					}, new FormLayoutConstraints( class com.jgoodies.forms.layout.CellConstraints ) {
+						"gridX": 3
+						"gridY": 11
+					} )
+					add( new FormComponent( "javax.swing.JButton" ) {
 						name: "btnRemoveSeason"
 						"text": new FormMessage( null, "EditSeriesFrame.btnRemoveSeason.text" )
 						addEvent( new FormEvent( "java.awt.event.ActionListener", "actionPerformed", "removeSeason", false ) )
 					}, new FormLayoutConstraints( class com.jgoodies.forms.layout.CellConstraints ) {
 						"gridX": 3
-						"gridY": 11
+						"gridY": 13
 					} )
 				}, new FormLayoutConstraints( class com.jgoodies.forms.layout.CellConstraints ) {
 					"gridX": 2
@@ -446,7 +454,7 @@ new FormModel {
 			} )
 			add( new FormContainer( "javax.swing.JPanel", new FormLayoutManager( class com.jgoodies.forms.layout.FormLayout ) {
 				"$columnSpecs": "labelcompgap, default, labelcompgap, default, labelcompgap, 0dlu:grow, labelcompgap, default, labelcompgap"
-				"$rowSpecs": "linegap, pref, linegap, pref, linegap, pref, linegap, default, linegap, 32dlu, linegap, pref, linegap, pref, linegap, pref, linegap, default, linegap, default, linegap, default, linegap, default, linegap, default, linegap, default, linegap, 0dlu:grow, linegap, default, linegap"
+				"$rowSpecs": "linegap, pref, linegap, pref, linegap, pref, linegap, default, linegap, 32dlu, linegap, pref, linegap, pref, linegap, pref, linegap, default, linegap, default, linegap, default, linegap, default, linegap, default, linegap, default, linegap, default, linegap, 0dlu:grow, linegap, default, linegap"
 			} ) {
 				name: "pnlEditSeason"
 				"border": new javax.swing.border.LineBorder( sfield java.awt.Color black, 1, false )
@@ -591,7 +599,7 @@ new FormModel {
 				}, new FormLayoutConstraints( class com.jgoodies.forms.layout.CellConstraints ) {
 					"gridX": 2
 					"gridY": 18
-					"gridHeight": 13
+					"gridHeight": 15
 					"gridWidth": 5
 				} )
 				add( new FormComponent( "javax.swing.JButton" ) {
@@ -627,12 +635,20 @@ new FormModel {
 					"gridY": 24
 				} )
 				add( new FormComponent( "javax.swing.JButton" ) {
+					name: "btnMoveEpisodes"
+					"text": new FormMessage( null, "EditSeriesFrame.btnMoveEpisodes.text" )
+					addEvent( new FormEvent( "java.awt.event.ActionListener", "actionPerformed", "moveEpisodes", false ) )
+				}, new FormLayoutConstraints( class com.jgoodies.forms.layout.CellConstraints ) {
+					"gridX": 8
+					"gridY": 28
+				} )
+				add( new FormComponent( "javax.swing.JButton" ) {
 					name: "btnRemoveEpisodes"
 					"text": new FormMessage( null, "EditSeriesFrame.btnRemoveEpisode.text" )
 					addEvent( new FormEvent( "java.awt.event.ActionListener", "actionPerformed", "removeEpisode", false ) )
 				}, new FormLayoutConstraints( class com.jgoodies.forms.layout.CellConstraints ) {
 					"gridX": 8
-					"gridY": 28
+					"gridY": 30
 				} )
 				add( new FormContainer( "javax.swing.JPanel", new FormLayoutManager( class java.awt.FlowLayout ) ) {
 					name: "panel9"
@@ -643,7 +659,7 @@ new FormModel {
 					} )
 				}, new FormLayoutConstraints( class com.jgoodies.forms.layout.CellConstraints ) {
 					"gridX": 2
-					"gridY": 32
+					"gridY": 34
 					"gridWidth": 7
 				} )
 			}, new FormLayoutConstraints( class com.jgoodies.forms.layout.CellConstraints ) {

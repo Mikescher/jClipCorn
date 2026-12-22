@@ -33,6 +33,7 @@ import de.jClipCorn.gui.frames.logFrame.LogFrame;
 import de.jClipCorn.gui.frames.moveSeriesFrame.MassMoveMoviesDialog;
 import de.jClipCorn.gui.frames.moveSeriesFrame.MassMoveSeriesDialog;
 import de.jClipCorn.gui.frames.moveSeriesFrame.MoveSeriesDialog;
+import de.jClipCorn.gui.frames.moveTargetDialog.MoveTargetDialog;
 import de.jClipCorn.gui.frames.omniParserFrame.OmniParserFrame;
 import de.jClipCorn.gui.frames.organizeFilterFrame.OrganizeFilterDialog;
 import de.jClipCorn.gui.frames.parseOnlineFrame.ParseOnlineDialog;
@@ -136,6 +137,7 @@ public class FrameSizesTablePanel extends JPanel {
 		add(properties.PROP_FSIZE_IMPORTELEMENTSFRAME,              ImportElementsFrame.class);
 		add(properties.PROP_FSIZE_MASSMOVEMOVIESDIALOG,             MassMoveMoviesDialog.class);
 		add(properties.PROP_FSIZE_MASSMOVESERIESDIALOG,             MassMoveSeriesDialog.class);
+		add(properties.PROP_FSIZE_MOVETARGETDIALOG,                 MoveTargetDialog.class);
 		add(properties.PROP_FSIZE_OMNIPARSERFRAME,                  OmniParserFrame.class);
 		add(properties.PROP_FSIZE_ORGANIZEFILTERDIALOG,             OrganizeFilterDialog.class);
 		add(properties.PROP_FSIZE_PARSEWATCHDATAFRAME,              ParseWatchDataFrame.class);

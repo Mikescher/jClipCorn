@@ -263,6 +263,7 @@ public class CCProperties implements ICCPropertySource {
 	public CCFrameSizeProperty                              PROP_FSIZE_IMPORTELEMENTSFRAME;
 	public CCFrameSizeProperty                              PROP_FSIZE_MASSMOVEMOVIESDIALOG;
 	public CCFrameSizeProperty                              PROP_FSIZE_MASSMOVESERIESDIALOG;
+	public CCFrameSizeProperty                              PROP_FSIZE_MOVETARGETDIALOG;
 	public CCFrameSizeProperty                              PROP_FSIZE_OMNIPARSERFRAME;
 	public CCFrameSizeProperty                              PROP_FSIZE_ORGANIZEFILTERDIALOG;
 	public CCFrameSizeProperty                              PROP_FSIZE_PARSEWATCHDATAFRAME;
@@ -520,6 +521,7 @@ public class CCProperties implements ICCPropertySource {
 		PROP_FSIZE_IMPORTELEMENTSFRAME              = new CCFrameSizeProperty(CAT_FRAMESIZES,   this,   "PROP_FSIZE_IMPORTELEMENTSFRAME",              new FrameSizeVar(950, 660));
 		PROP_FSIZE_MASSMOVEMOVIESDIALOG             = new CCFrameSizeProperty(CAT_FRAMESIZES,   this,   "PROP_FSIZE_MASSMOVEMOVIESDIALOG",             new FrameSizeVar(705, 750));
 		PROP_FSIZE_MASSMOVESERIESDIALOG             = new CCFrameSizeProperty(CAT_FRAMESIZES,   this,   "PROP_FSIZE_MASSMOVESERIESDIALOG",             new FrameSizeVar(705, 750));
+		PROP_FSIZE_MOVETARGETDIALOG                 = new CCFrameSizeProperty(CAT_FRAMESIZES,   this,   "PROP_FSIZE_MOVETARGETDIALOG",                 new FrameSizeVar(600, 500));
 		PROP_FSIZE_OMNIPARSERFRAME                  = new CCFrameSizeProperty(CAT_FRAMESIZES,   this,   "PROP_FSIZE_OMNIPARSERFRAME",                  new FrameSizeVar(1100, 570));
 		PROP_FSIZE_ORGANIZEFILTERDIALOG             = new CCFrameSizeProperty(CAT_FRAMESIZES,   this,   "PROP_FSIZE_ORGANIZEFILTERDIALOG",             new FrameSizeVar(350, 300));
 		PROP_FSIZE_PARSEWATCHDATAFRAME              = new CCFrameSizeProperty(CAT_FRAMESIZES,   this,   "PROP_FSIZE_PARSEWATCHDATAFRAME",              new FrameSizeVar(1100, 600));

@@ -47,7 +47,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class CCSeason implements ICCDatedElement, ICCDatabaseStructureElement, ICCCoveredElement, IActionSourceObject, IEpisodeOwner, ISeasonData, IPropertyParent, ICCPropertySource {
-	private final CCSeries owner;
+	private CCSeries owner;
 
 	private final SeasonCache _cache = new SeasonCache(this);
 
@@ -171,6 +171,17 @@ public class CCSeason implements ICCDatedElement, ICCDatabaseStructureElement, I
 	public void directlyInsertEpisode(CCEpisode ep) {
 		episodes.add(ep);
 		_cache.bust();
+	}
+
+	/** Memory only - use {@link CCMovieList#moveEpisodes} to move an episode. */
+	public void directlyRemoveEpisode(CCEpisode ep) {
+		episodes.remove(ep);
+		_cache.bust();
+	}
+
+	/** Memory only - use {@link CCMovieList#moveSeason} to move a season. */
+	public void directlySetSeries(CCSeries series) {
+		owner = series;
 	}
 
 	public void enforceOrder() {

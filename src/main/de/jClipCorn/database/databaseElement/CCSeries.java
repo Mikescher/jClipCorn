@@ -108,6 +108,12 @@ public class CCSeries extends CCDatabaseElement implements IEpisodeOwner, ISerie
 		_cache.bust();
 	}
 
+	/** Memory only - use {@link CCMovieList#moveSeason} to move a season. */
+	public void directlyRemoveSeason(CCSeason s) {
+		seasons.remove(s);
+		_cache.bust();
+	}
+
 	public void enforceOrder() {
 		seasons.sort(Comparator.comparingInt(CCSeason::getSortedSeasonNumber));
 		_cache.bust();

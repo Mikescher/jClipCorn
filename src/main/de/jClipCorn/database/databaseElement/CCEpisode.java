@@ -40,7 +40,7 @@ import java.util.Collections;
 import java.util.List;
 
 public class CCEpisode implements ICCPlayableElement, ICCDatabaseStructureElement, IActionSourceObject, ICCTaggedElement, IEpisodeData, IPropertyParent, ICCPropertySource {
-	private final CCSeason owner;
+	private CCSeason owner;
 
 	private final EpisodeCache _cache = new EpisodeCache(this);
 
@@ -310,6 +310,11 @@ public class CCEpisode implements ICCPlayableElement, ICCDatabaseStructureElemen
 			DialogHelper.showLocalError(MainFrame.getInstance(), "Dialogs.UpdateViewedFailed"); //$NON-NLS-1$
 			CCLog.addError(e1);
 		}
+	}
+
+	/** Memory only - use {@link CCMovieList#moveEpisodes} to move an episode. */
+	public void directlySetSeason(CCSeason season) {
+		owner = season;
 	}
 
 	public CCSeason getSeason() {
